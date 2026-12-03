@@ -40,6 +40,17 @@ class MotionDNATests(unittest.TestCase):
     def test_rejects_duplicate_ids_and_bad_offsets(self):
         data = self.manifest(); data["tracks"].append(dict(data["tracks"][0]))
         with self.assertRaises(ValueError): motion_dna.generate(data)
+
+    def test_rejects_non_finite_or_duplicate_keyframes_and_oversized_input(self):
+        data = self.manifest(); data["tracks"][0]["keyframes"][1]["value"] = float("nan")
+        with self.assertRaisesRegex(ValueError, "numeric"):
+            motion_dna.generate(data)
+        data = self.manifest(); data["tracks"][0]["keyframes"] = [{"offset": 0, "value": 0}, {"offset": 0, "value": .5}, {"offset": 1, "value": 1}]
+        with self.assertRaisesRegex(ValueError, "unique"):
+            motion_dna.generate(data)
+        data = self.manifest(); data["tracks"] *= 31
+        with self.assertRaisesRegex(ValueError, "30 tracks"):
+            motion_dna.generate(data)
         data = self.manifest(); data["tracks"][0]["keyframes"][1]["offset"] = 0.5
         with self.assertRaises(ValueError): motion_dna.generate(data)
 
