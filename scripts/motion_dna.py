@@ -3,6 +3,7 @@
 from __future__ import annotations
 import argparse
 import json
+import math
 import re
 from pathlib import Path
 
@@ -17,6 +18,8 @@ def validate(data: dict) -> list[str]:
         raise ValueError("timeline requires a non-empty tracks array")
     if not IDENT.fullmatch(str(data.get("name", ""))):
         raise ValueError("name must be a lowercase CSS-safe identifier")
+    if len(data["tracks"]) > 30:
+        raise ValueError("timeline supports at most 30 tracks")
     seen = set()
     warnings = []
     for track in data["tracks"]:
@@ -29,18 +32,18 @@ def validate(data: dict) -> list[str]:
         if prop not in PROPERTIES:
             raise ValueError(f"unsupported property: {prop}")
         duration = track.get("duration_ms")
-        if not isinstance(duration, (int, float)) or isinstance(duration, bool) or not 1 <= duration <= 10000:
+        if not isinstance(duration, (int, float)) or isinstance(duration, bool) or not math.isfinite(duration) or not 1 <= duration <= 10000:
             raise ValueError("duration_ms must be between 1 and 10000")
         if duration > 600:
             warnings.append(f"{track['id']}: duration exceeds 600ms; review whether the interaction can be shortened")
         if track.get("easing", "ease-out") not in EASINGS:
             raise ValueError("easing must be one of: " + ", ".join(sorted(EASINGS)))
         frames = track.get("keyframes")
-        if not isinstance(frames, list) or len(frames) < 2:
-            raise ValueError(f"{track['id']}: at least two keyframes are required")
+        if not isinstance(frames, list) or not 2 <= len(frames) <= 50:
+            raise ValueError(f"{track['id']}: between 2 and 50 keyframes are required")
         offsets = []
         for frame in frames:
-            if not isinstance(frame, dict) or not isinstance(frame.get("offset"), (int, float)) or not isinstance(frame.get("value"), (int, float)):
+            if not isinstance(frame, dict) or not isinstance(frame.get("offset"), (int, float)) or isinstance(frame.get("offset"), bool) or not math.isfinite(frame["offset"]) or not isinstance(frame.get("value"), (int, float)) or isinstance(frame.get("value"), bool) or not math.isfinite(frame["value"]):
                 raise ValueError(f"{track['id']}: keyframes require numeric offset and value")
             if not 0 <= frame["offset"] <= 1:
                 raise ValueError("keyframe offsets must be between 0 and 1")
@@ -50,8 +53,8 @@ def validate(data: dict) -> list[str]:
             if prop == "scale" and not 0.01 <= value <= 20:
                 raise ValueError("scale must be between 0.01 and 20")
             offsets.append(frame["offset"])
-        if offsets != sorted(offsets) or offsets[0] != 0 or offsets[-1] != 1:
-            raise ValueError("keyframe offsets must be sorted and start at 0 and end at 1")
+        if offsets != sorted(offsets) or len(offsets) != len(set(offsets)) or offsets[0] != 0 or offsets[-1] != 1:
+            raise ValueError("keyframe offsets must be unique, sorted, and start at 0 and end at 1")
     return warnings
 
 
