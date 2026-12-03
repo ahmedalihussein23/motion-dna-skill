@@ -1,0 +1,6 @@
+{
+  "name": "progress-indicator",
+  "tracks": [
+    {"id":"progress-fill","property":"scale","duration_ms":900,"keyframes":[{"offset":0,"value":0.15},{"offset":1,"value":1}]}
+  ]
+}

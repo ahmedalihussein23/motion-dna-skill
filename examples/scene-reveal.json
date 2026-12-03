@@ -1,0 +1,7 @@
+{
+  "name": "scene-reveal",
+  "tracks": [
+    {"id":"story-intro","property":"opacity","duration_ms":520,"keyframes":[{"offset":0,"value":0},{"offset":1,"value":1}]},
+    {"id":"story-shift","property":"translateY","duration_ms":520,"keyframes":[{"offset":0,"value":20},{"offset":1,"value":0}]}
+  ]
+}

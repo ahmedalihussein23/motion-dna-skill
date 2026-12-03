@@ -1,0 +1,7 @@
+{
+  "name": "button-feedback",
+  "tracks": [
+    {"id":"button-enter","property":"translateY","duration_ms":160,"keyframes":[{"offset":0,"value":0},{"offset":1,"value":-2}]},
+    {"id":"button-opacity","property":"opacity","duration_ms":160,"keyframes":[{"offset":0,"value":1},{"offset":1,"value":0.88}]}
+  ]
+}
